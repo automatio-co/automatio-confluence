@@ -1,0 +1,92 @@
+modules:
+  confluence:contentBylineItem:
+    - key: automatio-byline
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Ask Automatio
+      icon: resource:static;icon.svg
+      tooltip: Give a question or a job about this page to Automatio
+      viewportContainer: modal
+      viewportSize: large
+  action:
+    - key: start-automatio-task
+      name: Start an Automatio task
+      function: rovo-start
+      actionVerb: TRIGGER
+      description: >
+        Give a job in plain words to the person's own Automatio agent, which
+        works in a real browser. Only when the person asks for Automatio. It
+        takes minutes and spends the person's Automatio credits. Returns a job
+        id for reading the result.
+      inputs:
+        goal:
+          title: Goal
+          type: string
+          required: true
+          description: The whole job in plain words, as the person asked for it. The agent
+            sees nothing else.
+    - key: read-automatio-task
+      name: Read an Automatio task
+      function: rovo-read
+      actionVerb: GET
+      description: >
+        The status of an Automatio task the person started and, once it has
+        ended, its result.
+      inputs:
+        jobId:
+          title: Job id
+          type: string
+          required: true
+          description: The job id that starting the task gave back.
+  rovo:mcp:
+    - key: automatio-mcp
+      name: Automatio
+      tools:
+        - start-automatio-task
+        - read-automatio-task
+  function:
+    - key: resolver
+      handler: index.resolver
+    - key: rovo-start
+      handler: index.rovoStart
+    - key: rovo-read
+      handler: index.rovoRead
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  - key: static
+    path: static
+permissions:
+  scopes:
+    - read:page:confluence
+    - write:comment:confluence
+    - storage:app
+  external:
+    fetch:
+      backend:
+        - remote: automatio
+remotes:
+  - key: automatio
+    baseUrl: https://automatio.ai
+    # The words of a task and its result are kept in the person's own Automatio account.
+    operations:
+      - storage
+      - compute
+      - fetch
+    storage:
+      inScopeEUD: true
+app:
+  rovo:
+    tag: web-task
+    description: Give a job in plain words to your own Automatio agent and read its result
+    keywords:
+      - web-research
+      - browser-tasks
+      - reports
+  id: ari:cloud:ecosystem::app/0948f771-858b-4ea5-bf7b-3b1d1c7f1ef4
+  runtime:
+    name: nodejs24.x
+  licensing:
+    enabled: false
