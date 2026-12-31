@@ -18,6 +18,11 @@ test('only web addresses become links, and markup stays text', () => {
   assert.ok(json.includes('"href":"https://example.com/b"'));
 });
 
+test('the tags and names of Confluence in an answer stay plain words', () => {
+  const answer = '{{page.title}} {toc} <ac:structured-macro ac:name="toc"/> [~anna] @anna';
+  assert.deepEqual(toAdf(answer).content, [{ type: 'paragraph', content: [{ type: 'text', text: answer }] }]);
+});
+
 test('a long or odd text does not hang the reader', () => {
   const start = Date.now();
   for (const piece of ['*', '**a', '[', '`', '| ', '- ', '#']) toAdf(piece.repeat(20_000));
